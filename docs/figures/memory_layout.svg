@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1000" height="560" viewBox="0 0 1000 560"
+     font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#333"/>
+    </marker>
+  </defs>
+  <style>
+    .seg   { fill: #eef6ee; stroke: #354; stroke-width: 1.4; }
+    .dev   { fill: #fdf3e6; stroke: #654; stroke-width: 1.2; }
+    .res   { fill: #f2f2f2; stroke: #777; stroke-width: 1.0; }
+    .title { font-weight: bold; font-size: 16px; }
+    .addr  { font-family: Menlo, Consolas, monospace; font-size: 13px; }
+    .small { font-size: 13px; fill: #333; }
+    .wire  { stroke: #333; stroke-width: 1.6; fill: none; }
+  </style>
+  <rect width="1000" height="560" fill="#fff"/>
+
+  <text x="300" y="26" text-anchor="middle" class="small">low addresses</text>
+
+  <!-- not to scale -->
+  <rect x="180" y="40"  width="240" height="80"  class="seg"/>
+  <rect x="180" y="120" width="240" height="80"  class="seg"/>
+  <rect x="180" y="200" width="240" height="120" class="seg"/>
+  <rect x="180" y="320" width="240" height="120" class="seg"/>
+  <rect x="180" y="450" width="240" height="40"  class="dev"/>
+  <rect x="180" y="490" width="240" height="30"  class="res"/>
+
+  <text x="168" y="54"  text-anchor="end" class="addr">0x0000</text>
+  <text x="168" y="120" text-anchor="end" class="addr">0x07FF</text>
+  <text x="168" y="134" text-anchor="end" class="addr">0x0800</text>
+  <text x="168" y="200" text-anchor="end" class="addr">0x0FFF</text>
+  <text x="168" y="214" text-anchor="end" class="addr">0x1000</text>
+  <text x="168" y="320" text-anchor="end" class="addr">0x1FFF</text>
+  <text x="168" y="334" text-anchor="end" class="addr">0x2000</text>
+  <text x="168" y="440" text-anchor="end" class="addr">0xEFFF</text>
+  <text x="168" y="474" text-anchor="end" class="addr">0xF000</text>
+  <text x="168" y="510" text-anchor="end" class="addr">0xF100</text>
+
+  <text x="300" y="76"  text-anchor="middle" class="title">DATA   2 KiB</text>
+  <text x="300" y="98"  text-anchor="middle" class="small">global variables</text>
+  <text x="300" y="156" text-anchor="middle" class="title">HEAP   2 KiB</text>
+  <text x="300" y="178" text-anchor="middle" class="small">dynamic memory</text>
+  <text x="300" y="236" text-anchor="middle" class="title">STACK   4 KiB</text>
+  <text x="300" y="258" text-anchor="middle" class="small">return addresses,</text>
+  <text x="300" y="276" text-anchor="middle" class="small">saved registers</text>
+  <text x="300" y="356" text-anchor="middle" class="title">CODE   52 KiB</text>
+  <text x="300" y="378" text-anchor="middle" class="small">the executable</text>
+  <text x="300" y="475" text-anchor="middle" class="small">MMIO devices (not a segment)</text>
+  <text x="300" y="510" text-anchor="middle" class="small">reserved</text>
+  <text x="300" y="545" text-anchor="middle" class="small">high addresses</text>
+
+  <!-- SP and PC -->
+  <line x1="560" y1="320" x2="424" y2="320" class="wire" marker-end="url(#arrow)"/>
+  <text x="570" y="316" class="small">SP = 0x2000 when the stack is empty</text>
+  <text x="570" y="334" class="small">PUSH / CALL: SP - 2, then write the word</text>
+  <line x1="450" y1="310" x2="450" y2="226" class="wire" marker-end="url(#arrow)"/>
+  <text x="458" y="270" class="small">stack grows toward lower addresses</text>
+  <line x1="560" y1="338" x2="424" y2="338" class="wire" marker-end="url(#arrow)" stroke-dasharray="4 3"/>
+  <text x="570" y="360" class="small">PC = 0x2000 at start (dashed arrow); the loader</text>
+  <text x="570" y="378" class="small">copies the program's words here, low byte first</text>
+
+  <text x="570" y="76"  class="small">recursive multiply: result at 0x0000</text>
+  <text x="570" y="94"  class="small">add / multiply: a, b, sum at 0x0000-0x0005</text>
+  <text x="570" y="160" class="small">not used by the examples (no malloc)</text>
+  <text x="570" y="474" class="small">0xF000 timer   0xF002 STDOUT   0xF003 STDIN</text>
+</svg>
