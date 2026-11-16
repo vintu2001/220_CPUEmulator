@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1000" height="380" viewBox="0 0 1000 380"
+     font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#333"/>
+    </marker>
+  </defs>
+  <style>
+    .phase { fill: #e8f0fb; stroke: #345; stroke-width: 1.4; }
+    .title { font-weight: bold; font-size: 16px; }
+    .code  { font-family: Menlo, Consolas, monospace; font-size: 12px; }
+    .small { font-size: 12px; fill: #333; }
+    .wire  { stroke: #333; stroke-width: 1.6; fill: none; }
+  </style>
+  <rect width="1000" height="380" fill="#fff"/>
+
+  <!-- clock waveform -->
+  <text x="30" y="36" class="small">clock</text>
+  <path d="M75,50 h70 v-25 h60 v25 h265 v-25 h60 v25 h265 v-25 h60 v25 h110" class="wire"/>
+  <text x="175" y="18" text-anchor="middle" class="small">tick 1</text>
+  <text x="500" y="18" text-anchor="middle" class="small">tick 2</text>
+  <text x="825" y="18" text-anchor="middle" class="small">tick 3</text>
+
+  <!-- phases -->
+  <rect x="30"  y="80" width="290" height="190" rx="8" class="phase"/>
+  <rect x="355" y="80" width="290" height="190" rx="8" class="phase"/>
+  <rect x="680" y="80" width="290" height="190" rx="8" class="phase"/>
+  <line x1="320" y1="175" x2="353" y2="175" class="wire" marker-end="url(#arrow)"/>
+  <line x1="645" y1="175" x2="678" y2="175" class="wire" marker-end="url(#arrow)"/>
+  <path d="M825,270 v40 h-650 v-38" class="wire" marker-end="url(#arrow)"/>
+  <text x="500" y="330" text-anchor="middle" class="small">next instruction: the clock keeps ticking until HALT (or a fault)</text>
+
+  <text x="50" y="108" class="title">1  FETCH</text>
+  <text x="50" y="136" class="code">MAR &lt;- PC</text>
+  <text x="50" y="156" class="code">MDR &lt;- RAM[MAR]   (bus READ)</text>
+  <text x="50" y="176" class="code">IR  &lt;- MDR</text>
+  <text x="50" y="196" class="code">PC  &lt;- PC + 2</text>
+  <text x="50" y="230" class="small">The ALU latch is cleared.</text>
+  <text x="50" y="250" class="small">The MMIO timer counts one tick.</text>
+
+  <text x="375" y="108" class="title">2  DECODE</text>
+  <text x="375" y="136" class="code">opcode &lt;- IR[15:10]  mode &lt;- IR[9:8]</text>
+  <text x="375" y="156" class="code">dst &lt;- IR[7:6]       src &lt;- IR[5:0]</text>
+  <text x="375" y="176" class="code">check opcode + mode in the ISA table</text>
+  <text x="375" y="196" class="code">if mode = 10: ext &lt;- RAM[PC]</text>
+  <text x="375" y="216" class="code">              PC  &lt;- PC + 2</text>
+  <text x="375" y="250" class="small">Bad opcode or mode: fault, CPU stops.</text>
+
+  <text x="700" y="108" class="title">3  EXECUTE</text>
+  <text x="700" y="136" class="code">read the source operand</text>
+  <text x="700" y="156" class="code">ALU: result, FLAGS &lt;- A op B</text>
+  <text x="700" y="176" class="code">write Rd or RAM (bus WRITE)</text>
+  <text x="700" y="196" class="code">branch: PC &lt;- target</text>
+  <text x="700" y="216" class="code">CALL/RET: push/pop stack</text>
+  <text x="700" y="250" class="small">instruction_count + 1</text>
+
+  <text x="30" y="362" class="small">Code: cpu_tick() runs one phase per tick; cpu_step() runs all three. File: src/emulator/cpu.c</text>
+</svg>

@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1000" height="660" viewBox="0 0 1000 660"
+     font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#333"/>
+    </marker>
+    <marker id="arrowStart" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto">
+      <path d="M10,0 L0,4 L10,8 z" fill="#333"/>
+    </marker>
+    <style>
+      .box   { fill: #ffffff; stroke: #333; stroke-width: 1.5; }
+      .group { fill: #f4f6f9; stroke: #556; stroke-width: 1.2; }
+      .reg   { fill: #e8f0fb; stroke: #345; stroke-width: 1.2; }
+      .seg   { fill: #eef6ee; stroke: #354; stroke-width: 1.2; }
+      .dev   { fill: #fdf3e6; stroke: #654; stroke-width: 1.2; }
+      .title { font-weight: bold; font-size: 14px; }
+      .big   { font-weight: bold; font-size: 18px; }
+      .code  { font-family: Menlo, Consolas, monospace; font-size: 11px; fill: #555; }
+      .small { font-size: 11px; fill: #333; }
+      .wire  { stroke: #333; stroke-width: 1.6; fill: none; }
+      .ctrl  { stroke: #333; stroke-width: 1.4; fill: none; stroke-dasharray: 6 4; }
+    </style>
+  </defs>
+
+  <rect width="1000" height="660" fill="#ffffff"/>
+
+  <!-- ===================== CPU ===================== -->
+  <rect x="20" y="20" width="580" height="580" rx="8" class="group"/>
+  <text x="34" y="46" class="big">CPU</text>
+  <text x="82" y="46" class="code">struct CPU (cpu.h, cpu.c)</text>
+
+  <!-- Control unit with clock -->
+  <rect x="40" y="62" width="260" height="138" rx="6" class="box"/>
+  <text x="54" y="84" class="title">Control unit + clock</text>
+  <text x="54" y="101" class="code">cpu_tick(): one phase per tick</text>
+  <!-- clock symbol -->
+  <path d="M232,78 h10 v-10 h10 v10 h10 v-10 h10 v10" class="wire"/>
+  <rect x="52"  y="118" width="70" height="30" rx="4" class="reg"/>
+  <text x="87"  y="138" text-anchor="middle" class="small">FETCH</text>
+  <rect x="135" y="118" width="70" height="30" rx="4" class="reg"/>
+  <text x="170" y="138" text-anchor="middle" class="small">DECODE</text>
+  <rect x="218" y="118" width="70" height="30" rx="4" class="reg"/>
+  <text x="253" y="138" text-anchor="middle" class="small">EXECUTE</text>
+  <line x1="122" y1="133" x2="133" y2="133" class="wire" marker-end="url(#arrow)"/>
+  <line x1="205" y1="133" x2="216" y2="133" class="wire" marker-end="url(#arrow)"/>
+  <path d="M253,148 v14 h-166 v-12" class="wire" marker-end="url(#arrow)"/>
+  <text x="170" y="178" text-anchor="middle" class="small">3 clock ticks per instruction</text>
+  <text x="170" y="193" text-anchor="middle" class="code">clock_ticks, instruction_count</text>
+
+  <!-- Decoder / IR -->
+  <rect x="320" y="62" width="260" height="138" rx="6" class="box"/>
+  <text x="334" y="84" class="title">Instruction register + decoder</text>
+  <text x="334" y="101" class="code">ir, Decoded{opcode,mode,dst,src,ext}</text>
+  <rect x="334" y="114" width="232" height="34" class="reg"/>
+  <line x1="421" y1="114" x2="421" y2="148" stroke="#345"/>
+  <line x1="450" y1="114" x2="450" y2="148" stroke="#345"/>
+  <line x1="479" y1="114" x2="479" y2="148" stroke="#345"/>
+  <text x="377" y="136" text-anchor="middle" class="small">opcode</text>
+  <text x="435" y="136" text-anchor="middle" class="small">mode</text>
+  <text x="464" y="136" text-anchor="middle" class="small">dst</text>
+  <text x="522" y="136" text-anchor="middle" class="small">src/imm</text>
+  <text x="377" y="163" text-anchor="middle" class="code">15-10</text>
+  <text x="435" y="163" text-anchor="middle" class="code">9-8</text>
+  <text x="464" y="163" text-anchor="middle" class="code">7-6</text>
+  <text x="522" y="163" text-anchor="middle" class="code">5-0</text>
+  <text x="450" y="188" text-anchor="middle" class="small">IR (16 bits)</text>
+  <!-- decoder to control -->
+  <line x1="320" y1="133" x2="302" y2="133" class="wire" marker-end="url(#arrow)"/>
+
+  <!-- General-purpose registers -->
+  <rect x="40" y="222" width="260" height="112" rx="6" class="box"/>
+  <text x="54" y="244" class="title">General-purpose registers</text>
+  <text x="54" y="261" class="code">registers[0..3], 16 bits each</text>
+  <rect x="54"  y="274" width="52" height="32" class="reg"/><text x="80"  y="295" text-anchor="middle">R0</text>
+  <rect x="114" y="274" width="52" height="32" class="reg"/><text x="140" y="295" text-anchor="middle">R1</text>
+  <rect x="174" y="274" width="52" height="32" class="reg"/><text x="200" y="295" text-anchor="middle">R2</text>
+  <rect x="234" y="274" width="52" height="32" class="reg"/><text x="260" y="295" text-anchor="middle">R3</text>
+  <text x="170" y="326" text-anchor="middle" class="small">R0 = argument and return value</text>
+
+  <!-- ALU -->
+  <polygon points="60,384 150,384 170,410 190,384 280,384 240,474 100,474" class="reg"/>
+  <text x="170" y="440" text-anchor="middle" class="title">ALU</text>
+  <text x="170" y="458" text-anchor="middle" class="code">alu_compute()</text>
+  <line x1="105" y1="334" x2="105" y2="382" class="wire" marker-end="url(#arrow)"/>
+  <text x="112" y="364" class="small">A = Rd</text>
+  <line x1="235" y1="334" x2="235" y2="382" class="wire" marker-end="url(#arrow)"/>
+  <text x="242" y="364" class="small">B = src</text>
+  <!-- result back to registers -->
+  <path d="M170,474 v28 h-142 v-216 h10" class="wire" marker-end="url(#arrow)"/>
+  <text x="34" y="520" class="small">result → Rd</text>
+  <text x="60" y="540" class="code">ALUState latch: op, A, B,</text>
+  <text x="60" y="554" class="code">result, flags (for display)</text>
+  <!-- flags to FLAGS register -->
+  <path d="M262,422 h110" class="wire" marker-end="url(#arrow)"/>
+  <text x="262" y="414" class="small">Z N C V</text>
+
+  <!-- Special-purpose registers -->
+  <rect x="320" y="222" width="260" height="290" rx="6" class="box"/>
+  <text x="334" y="244" class="title">Special-purpose registers</text>
+  <text x="334" y="261" class="code">pc sp mar mdr flags</text>
+  <rect x="374" y="274" width="76" height="32" class="reg"/><text x="412" y="295" text-anchor="middle">PC</text>
+  <rect x="374" y="334" width="76" height="32" class="reg"/><text x="412" y="355" text-anchor="middle">SP</text>
+  <rect x="374" y="412" width="76" height="40" class="reg"/>
+  <text x="412" y="429" text-anchor="middle">FLAGS</text>
+  <text x="412" y="445" text-anchor="middle" class="code">Z N C V</text>
+  <rect x="484" y="274" width="76" height="32" class="reg"/><text x="522" y="295" text-anchor="middle">MAR</text>
+  <rect x="484" y="334" width="76" height="32" class="reg"/><text x="522" y="355" text-anchor="middle">MDR</text>
+  <line x1="450" y1="290" x2="482" y2="290" class="wire" marker-end="url(#arrow)"/>
+  <text x="456" y="284" class="code">addr</text>
+  <!-- MDR to IR -->
+  <path d="M560,342 h12 v-216 h-4" class="wire" marker-end="url(#arrow)"/>
+  <text x="510" y="210" class="small">IR ← MDR</text>
+  <text x="334" y="484" class="small">PC: next instruction (starts 0x2000)</text>
+  <text x="334" y="500" class="small">SP: top of stack (0x2000 = empty)</text>
+  <!-- flags feed branches -->
+  <path d="M374,446 h-64 v-276 h-8" class="ctrl" marker-end="url(#arrow)"/>
+  <text x="316" y="214" class="small">flags → branch test</text>
+
+  <!-- Control line from the control unit to the bus -->
+  <path d="M290,62 v-28 h300 v382 h40" class="ctrl" marker-end="url(#arrow)"/>
+  <text x="440" y="30" class="small">READ / WRITE</text>
+
+  <!-- ===================== BUS ===================== -->
+  <rect x="630" y="240" width="90" height="320" rx="6" class="box"/>
+  <text x="675" y="262" text-anchor="middle" class="title">Bus</text>
+  <text x="675" y="278" text-anchor="middle" class="code">bus.c</text>
+  <text x="675" y="306" text-anchor="middle" class="small">address</text>
+  <text x="675" y="320" text-anchor="middle" class="code">16 bits</text>
+  <text x="675" y="366" text-anchor="middle" class="small">data</text>
+  <text x="675" y="380" text-anchor="middle" class="code">16 bits</text>
+  <text x="675" y="426" text-anchor="middle" class="small">control</text>
+  <text x="675" y="440" text-anchor="middle" class="code">READ/WRITE</text>
+  <text x="675" y="500" text-anchor="middle" class="small">decodes the</text>
+  <text x="675" y="514" text-anchor="middle" class="small">address:</text>
+  <text x="675" y="530" text-anchor="middle" class="code">F000-F0FF</text>
+  <text x="675" y="544" text-anchor="middle" class="code">→ devices</text>
+
+  <!-- CPU to bus -->
+  <line x1="560" y1="296" x2="628" y2="296" class="wire" marker-end="url(#arrow)"/>
+  <line x1="562" y1="358" x2="628" y2="358" class="wire" marker-start="url(#arrowStart)" marker-end="url(#arrow)"/>
+
+  <!-- ===================== RAM ===================== -->
+  <rect x="760" y="60" width="220" height="400" rx="6" class="box"/>
+  <text x="774" y="84" class="big">RAM  64 KiB</text>
+  <text x="774" y="101" class="code">Memory.data[] memory.c</text>
+  <rect x="774" y="114" width="192" height="58" class="seg"/>
+  <text x="784" y="136" class="title">Data</text><text x="956" y="136" text-anchor="end" class="code">0x0000-0x07FF</text>
+  <text x="784" y="156" class="small">global variables</text>
+  <rect x="774" y="172" width="192" height="58" class="seg"/>
+  <text x="784" y="194" class="title">Heap</text><text x="956" y="194" text-anchor="end" class="code">0x0800-0x0FFF</text>
+  <text x="784" y="214" class="small">dynamic memory</text>
+  <rect x="774" y="230" width="192" height="80" class="seg"/>
+  <text x="784" y="252" class="title">Stack</text><text x="956" y="252" text-anchor="end" class="code">0x1000-0x1FFF</text>
+  <text x="784" y="272" class="small">return addresses,</text>
+  <text x="784" y="288" class="small">saved registers;</text>
+  <text x="784" y="304" class="small">grows toward 0x1000</text>
+  <rect x="774" y="310" width="192" height="80" class="seg"/>
+  <text x="784" y="332" class="title">Code</text><text x="956" y="332" text-anchor="end" class="code">0x2000-0xEFFF</text>
+  <text x="784" y="352" class="small">the program, loaded</text>
+  <text x="784" y="368" class="small">at 0x2000</text>
+  <text x="784" y="420" class="small">little endian: low byte at</text>
+  <text x="784" y="436" class="small">the lower address</text>
+
+  <!-- Devices -->
+  <rect x="760" y="484" width="220" height="96" rx="6" class="dev"/>
+  <text x="774" y="508" class="title">Devices (MMIO)</text>
+  <text x="774" y="524" class="code">0xF000-0xF0FF  mmio_read/write</text>
+  <text x="774" y="544" class="small">F000 timer count   F001 timer on/off</text>
+  <text x="774" y="562" class="small">F002 STDOUT        F003 STDIN</text>
+
+  <!-- bus to RAM and devices -->
+  <line x1="720" y1="310" x2="758" y2="310" class="wire" marker-end="url(#arrow)"/>
+  <line x1="722" y1="370" x2="758" y2="370" class="wire" marker-start="url(#arrowStart)" marker-end="url(#arrow)"/>
+  <line x1="720" y1="430" x2="758" y2="430" class="ctrl" marker-end="url(#arrow)"/>
+  <line x1="722" y1="530" x2="758" y2="530" class="wire" marker-start="url(#arrowStart)" marker-end="url(#arrow)"/>
+
+  <!-- ===================== Legend ===================== -->
+  <line x1="40" y1="630" x2="80" y2="630" class="wire" marker-end="url(#arrow)"/>
+  <text x="88" y="634" class="small">address or data path</text>
+  <line x1="250" y1="630" x2="290" y2="630" class="ctrl" marker-end="url(#arrow)"/>
+  <text x="298" y="634" class="small">control signal</text>
+  <text x="440" y="634" class="code">grey text = name in the C code</text>
+</svg>
