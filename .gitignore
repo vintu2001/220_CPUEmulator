@@ -1,0 +1,15 @@
+# build products
+bin/
+build/
+output/
+dist/
+*.o
+*.d
+*.bin
+
+# local only
+docs/report/
+.backup/
+.DS_Store
+__pycache__/
+CLAUDE.md
