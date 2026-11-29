@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <string.h>
 #include "cpu.h"
 #include "isa_table.h"
@@ -315,4 +316,35 @@ const char *cpu_fault_name(CpuFault fault) {
         case FAULT_INSTRUCTION_LIMIT: return "instruction limit reached (program did not halt)";
     }
     return "unknown fault";
+}
+
+void cpu_fault_message(const CPU *cpu, char *out, size_t size) {
+    const Decoded *d = &cpu->decoded;
+    const IsaEntry *e = isa_lookup(d->opcode);
+    char text[48];
+
+    switch (cpu->fault) {
+        case FAULT_NONE:
+            snprintf(out, size, "no fault");
+            return;
+        case FAULT_INSTRUCTION_LIMIT:
+            /* raised before fetching, so there is no faulting instruction */
+            snprintf(out, size, "0x%04X, after %llu instructions: %s",
+                     cpu->pc, (unsigned long long)cpu->instruction_count,
+                     cpu_fault_name(cpu->fault));
+            return;
+        case FAULT_BAD_OPCODE:
+            snprintf(out, size, "0x%04X word 0x%04X: opcode 0x%02X is undefined",
+                     cpu->instr_addr, cpu->ir, d->opcode);
+            return;
+        case FAULT_BAD_MODE:
+            snprintf(out, size, "0x%04X word 0x%04X: %s does not allow mode %s",
+                     cpu->instr_addr, cpu->ir, e ? e->mnemonic : "?", isa_mode_name(d->mode));
+            return;
+        default:
+            isa_disassemble(cpu->ir, d->ext, text, sizeof(text));
+            snprintf(out, size, "0x%04X %s: %s", cpu->instr_addr, text,
+                     cpu_fault_name(cpu->fault));
+            return;
+    }
 }

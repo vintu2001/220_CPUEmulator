@@ -113,7 +113,7 @@ mkdir -p build
 ./bin/emu16 step build/multiply.bin --ram 0x0000:6
 ```
 
-Exit status: `emu16` returns 0 when the program reaches `HALT` and 1 on a CPU fault (undefined opcode, bad mode, stack overflow or underflow, instruction limit) or a load error. `emu16asm` returns 1 and prints `file:line: error: ...` for invalid source.
+Exit status: `emu16` returns 0 when the program reaches `HALT` and 1 on a CPU fault (undefined opcode, bad mode, stack overflow or underflow, instruction limit) or a load error. A fault names the instruction that caused it, e.g. `STOPPED (CPU fault): 0x2002 SHL R0, #20: shift amount outside 0..15`. `emu16asm` returns 1 and prints `file:line: error: ...` for invalid source.
 
 ## 4. How a C program becomes machine code in RAM
 

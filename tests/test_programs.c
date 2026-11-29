@@ -164,6 +164,14 @@ static void test_cli(void) {
     write_file(WORK "/loop.mc", "0x4E00\n0x2000\n");      /* JMP 0x2000 */
     CHECK(sh("./bin/emu16 run " WORK "/loop.mc --max-instructions 1000 > /dev/null") != 0,
           "regression: endless loop stops and exits nonzero");
+    write_file(WORK "/shl.mc", "000010 01 00 000001\n0x4114\n0x0400\n");   /* SHL R0, #20 */
+    CHECK(sh("./bin/emu16 run " WORK "/shl.mc > " WORK "/shl.txt") != 0 &&
+          file_count(WORK "/shl.txt", "STOPPED (CPU fault): 0x2002 SHL R0, #20: shift amount outside 0..15") == 1,
+          "emu16 reports the faulting instruction by address and text");
+    CHECK(sh("./bin/emu16 isa > " WORK "/isa2.txt") == 0 &&
+          file_count(WORK "/isa2.txt", "MOV Rd, Rs|#imm6        unchanged") == 1 &&
+          file_count(WORK "/isa2.txt", "ADD Rd, src             Z N C V") == 1,
+          "emu16 isa shows the Flags changed column");
     write_file(WORK "/broken.mc", "0905\nnot a word\n");
     CHECK(sh("./bin/emu16 run " WORK "/broken.mc > /dev/null 2>&1") != 0, "malformed .mc exits nonzero");
     CHECK(sh("./bin/emu16 run no-such-file.bin > /dev/null 2>&1") != 0, "missing file exits nonzero");

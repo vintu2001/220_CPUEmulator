@@ -35,6 +35,9 @@ typedef struct {
     uint8_t       modes;        /* allowed MODE values (bit mask)    */
     const char   *syntax;       /* assembly syntax                   */
     const char   *operation;    /* register-transfer description     */
+    const char   *flags;        /* FLAGS this instruction changes:
+                                   "Z N C V", "Z N C, V=0" (V cleared),
+                                   "Z N, C=V=0", or "unchanged"      */
     const char   *group;        /* category for the printed table    */
     /* Example encoding shown by `emu16 isa` */
     uint8_t       ex_mode, ex_dst, ex_src;

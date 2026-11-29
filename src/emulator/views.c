@@ -115,8 +115,9 @@ static void print_disassembly_at(char *out, size_t size, const Memory *mem, uint
 
 static int finish(FILE *f, const Machine *m) {
     if (m->cpu.fault) {
-        fprintf(f, "STOPPED: CPU fault at 0x%04X: %s\n", m->cpu.instr_addr,
-                cpu_fault_name(m->cpu.fault));
+        char text[160];
+        cpu_fault_message(&m->cpu, text, sizeof(text));
+        fprintf(f, "STOPPED (CPU fault): %s\n", text);
         return 1;
     }
     return 0;
@@ -144,14 +145,14 @@ void view_isa(FILE *f) {
     fprintf(f, "Register fields (dst bits 7-6, src bits 1-0): 00 = R0, 01 = R1, 10 = R2, 11 = R3\n\n");
 
     fprintf(f, "Opcodes\n");
-    fprintf(f, "  Binary  Hex   Mnemonic  Syntax                  Operation\n");
-    fprintf(f, "  ------  ----  --------  ----------------------  -------------------------------------\n");
+    fprintf(f, "  Binary  Hex   Mnemonic  Syntax                  Flags changed  Operation\n");
+    fprintf(f, "  ------  ----  --------  ----------------------  -------------  -----------------------------------\n");
     for (int i = 0; i < isa_count(); i++) {
         const IsaEntry *e = isa_entry(i);
         char bin[9];
         isa_format_bits8((uint8_t)e->opcode, bin);
-        fprintf(f, "  %s  0x%02X  %-8s  %-22s  %s\n", bin + 2, e->opcode, e->mnemonic,
-                e->syntax, e->operation);
+        fprintf(f, "  %s  0x%02X  %-8s  %-22s  %-13s  %s\n", bin + 2, e->opcode, e->mnemonic,
+                e->syntax, e->flags, e->operation);
     }
 
     fprintf(f, "\nExample encodings\n");
@@ -170,6 +171,9 @@ void view_isa(FILE *f) {
             fprintf(f, "  %-19s  %-21s  0x%04X  -\n", text, fields, w);
     }
 
+    fprintf(f, "\nFlags changed: the FLAGS bits an instruction writes. \"Z N C, V=0\" means Z, N\n"
+               "and C are set from the result and V is cleared; \"unchanged\" means FLAGS keep\n"
+               "their old value (branches read FLAGS but do not change them).\n");
     fprintf(f, "\nFLAGS register (set by ALU instructions only)\n");
     fprintf(f, "  Bit  Flag  Set when\n");
     fprintf(f, "  ---  ----  ---------------------------------------------------------\n");

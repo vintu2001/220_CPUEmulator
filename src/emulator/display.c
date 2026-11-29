@@ -321,10 +321,14 @@ void display_tick(FILE *f, const CPU *b, const CPU *a) {
                                        is_branch(op) && op != OP_JMP ? " (condition true: jump)" : "");
             else if (is_branch(op)) effect(&e, "condition false: no jump");
             if (op == OP_HALT && !a->fault) effect(&e, "HALT: clock stops");
-            if (e.first) effect(&e, "no change");
+            if (e.first && !a->fault) effect(&e, "no change");
             break;
         }
     }
-    if (a->fault) effect(&e, "FAULT: %s", cpu_fault_name(a->fault));
+    if (a->fault) {
+        char text[160];
+        cpu_fault_message(a, text, sizeof(text));
+        effect(&e, "FAULT: %s", text);
+    }
     fputc('\n', f);
 }

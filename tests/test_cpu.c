@@ -3,6 +3,7 @@
 #include <string.h>
 #include "check.h"
 #include "cpu.h"
+#include "isa_table.h"
 
 static Memory mem;
 static Bus    bus;
@@ -243,6 +244,89 @@ static void test_faults(void) {
     CHECK(cpu.halted && cpu.fault == FAULT_NONE, "HALT is not a fault");
 }
 
+/* The "Flags changed" column of the ISA table must match what the CPU does */
+static void test_flags_column(void) {
+    /* Instructions marked "unchanged" keep all four flags */
+    LOAD(I(OP_MOV, MODE_IMM, REG_R0, 5), I(OP_STORE, MODE_DIRECT, REG_R0, 0), 0x0010,
+         I(OP_LOAD, MODE_DIRECT, REG_R1, 0), 0x0010, I(OP_PUSH, MODE_REG, REG_R0, 0),
+         I(OP_POP, MODE_REG, REG_R2, 0), I(OP_MOVW, MODE_DIRECT, REG_R3, 0), 0x1234,
+         I(OP_JMP, MODE_DIRECT, 0, 0), 0x2016, HALT);
+    cpu.flags = FLAG_Z | FLAG_N | FLAG_C | FLAG_V;
+    cpu_run(&cpu);
+    CHECK(!cpu.fault && cpu.flags == (FLAG_Z | FLAG_N | FLAG_C | FLAG_V),
+          "MOV STORE LOAD PUSH POP MOVW JMP leave FLAGS unchanged");
+
+    /* "Z N C, V=0": V is cleared */
+    LOAD(I(OP_MUL, MODE_IMM, REG_R0, 3), HALT);
+    cpu.flags = FLAG_V;
+    cpu_run(&cpu);
+    CHECK(!(cpu.flags & FLAG_V), "MUL clears V");
+    LOAD(I(OP_SHL, MODE_IMM, REG_R0, 1), HALT);
+    cpu.flags = FLAG_V;
+    cpu_run(&cpu);
+    CHECK(!(cpu.flags & FLAG_V), "SHL clears V");
+
+    /* "Z N, C=V=0": C and V are cleared */
+    LOAD(I(OP_OR, MODE_IMM, REG_R0, 1), HALT);
+    cpu.flags = FLAG_C | FLAG_V;
+    cpu_run(&cpu);
+    CHECK(cpu.flags == 0, "OR clears C and V");
+
+    /* Every ALU instruction is marked with the flags it writes, and only those */
+    static const uint8_t alu_ops[] = { OP_ADD, OP_SUB, OP_MUL, OP_INC, OP_DEC, OP_AND, OP_OR,
+                                       OP_XOR, OP_NOT, OP_SHL, OP_SHR, OP_CMP };
+    int ok = 1;
+    for (int op = 0; op < NUM_OPCODES; op++) {
+        int is_alu = 0;
+        for (size_t i = 0; i < sizeof(alu_ops); i++) is_alu |= alu_ops[i] == op;
+        const char *fl = isa_lookup((uint8_t)op)->flags;
+        if (is_alu == (strcmp(fl, "unchanged") == 0)) ok = 0;
+    }
+    CHECK(ok, "ISA table marks exactly the 12 ALU instructions as changing FLAGS");
+}
+
+static void check_message(const char *want, const char *what) {
+    char text[160];
+    cpu_fault_message(&cpu, text, sizeof(text));
+    CHECK(strcmp(text, want) == 0, what);
+    if (strcmp(text, want) != 0) printf("        got: %s\n", text);
+}
+
+static void test_fault_messages(void) {
+    LOAD(HALT);
+    cpu_run(&cpu);
+    check_message("no fault", "message when there is no fault");
+
+    LOAD(I(OP_MOV, MODE_IMM, REG_R0, 1), I(OP_SHL, MODE_IMM, REG_R0, 20), HALT);
+    cpu_run(&cpu);
+    check_message("0x2002 SHL R0, #20: shift amount outside 0..15",
+                  "fault message names the instruction and its address");
+
+    LOAD(0xFC00);
+    cpu_run(&cpu);
+    check_message("0x2000 word 0xFC00: opcode 0x3F is undefined", "undefined opcode message");
+
+    LOAD(I(OP_MOV, MODE_DIRECT, REG_R0, 0), 0x0000);
+    cpu_run(&cpu);
+    check_message("0x2000 word 0x0A00: MOV does not allow mode DIRECT", "bad mode message");
+
+    LOAD(I(OP_NOP, MODE_REG, 0, 0), I(OP_POP, MODE_REG, REG_R1, 0));
+    cpu_run(&cpu);
+    check_message("0x2002 POP R1: stack underflow (POP or RET with an empty stack)",
+                  "stack underflow message");
+
+    LOAD(I(OP_OUT, MODE_DIRECT, REG_R0, 0), 0x0004);
+    cpu_run(&cpu);
+    check_message("0x2000 OUT R0, [0x0004]: IN/OUT address outside the MMIO window 0xF000-0xF0FF",
+                  "bad port message shows the extension word");
+
+    LOAD(I(OP_JMP, MODE_DIRECT, 0, 0), 0x2000);
+    cpu.max_instructions = 50;
+    cpu_run(&cpu);
+    check_message("0x2000, after 50 instructions: instruction limit reached (program did not halt)",
+                  "instruction limit message");
+}
+
 static void test_loop_program(void) {
     /* R0 counts 0..3: MOV, INC, CMP, JNZ, HALT */
     LOAD(I(OP_MOV, MODE_IMM, REG_R0, 0), I(OP_INC, MODE_REG, REG_R0, 0),
@@ -263,6 +347,8 @@ int main(void) {
     test_stack_call_ret();
     test_io();
     test_faults();
+    test_flags_column();
+    test_fault_messages();
     test_loop_program();
     return check_summary("test_cpu");
 }
