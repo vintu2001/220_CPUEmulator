@@ -1,4 +1,4 @@
-# Emu16: a 16-bit CPU simulated in C
+# 220_Sim16: Emu16, a 16-bit CPU simulated in C
 
 Emu16 is a CPU of our own design, simulated in software. It has its own instruction set (31 instructions, 16-bit words), a bus between the CPU and a 64 KiB RAM, and a clock that runs every instruction as three ticks: FETCH, DECODE, EXECUTE. After every instruction the simulator prints the CPU registers, the ALU, and a block of RAM in hex, binary, and ASCII.
 
@@ -18,9 +18,12 @@ All code is C11. The only tools needed are a C compiler and `make`.
 
 Requirements: a C11 compiler (`cc`, `gcc`, or `clang`) and `make`, on macOS or Linux. Nothing else.
 
+Get the code from the submission zip or from GitHub:
+
 ```bash
-unzip Emu16.zip
-cd Emu16
+unzip 220_Sim16.zip                                   # or:
+git clone https://github.com/vintu2001/220_Sim16.git
+cd 220_Sim16
 make            # builds bin/emu16 (simulator) and bin/emu16asm (assembler)
 make test       # runs all tests; ends with "ALL TESTS PASSED"
 make demo       # writes every assignment output to output/

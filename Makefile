@@ -4,8 +4,8 @@
 #   make            build bin/emu16 and bin/emu16asm
 #   make test       build and run every test
 #   make demo       write all assignment output to output/
-#   make dist       create dist/Emu16.zip for submission
-#   make distcheck  unzip dist/Emu16.zip in a temp folder and run
+#   make dist       create dist/220_Sim16.zip for submission
+#   make distcheck  unzip dist/220_Sim16.zip in a temp folder and run
 #                   make, make test, and make demo there
 #   make clean      remove bin/, build/, and output/
 #
@@ -128,21 +128,22 @@ demo: all
 	@echo "recursive_multiply-layout.txt, c-programs.txt, and *-listing.txt"
 
 # ── Submission zip ────────────────────────────────────────────
+DIST_NAME  = 220_Sim16
 DIST_ITEMS = README.md Makefile .gitignore include src tests examples docs
 
 dist:
-	@rm -rf $(BUILD)/dist && mkdir -p $(BUILD)/dist/Emu16 dist
-	cp -R $(DIST_ITEMS) $(BUILD)/dist/Emu16/
-	rm -rf $(BUILD)/dist/Emu16/docs/report
-	find $(BUILD)/dist/Emu16 \( -name '.DS_Store' -o -name '*.o' -o -name '*.d' \) -delete
-	rm -f dist/Emu16.zip
-	cd $(BUILD)/dist && zip -qr ../../dist/Emu16.zip Emu16
-	@echo "Created dist/Emu16.zip"
+	@rm -rf $(BUILD)/dist && mkdir -p $(BUILD)/dist/$(DIST_NAME) dist
+	cp -R $(DIST_ITEMS) $(BUILD)/dist/$(DIST_NAME)/
+	rm -rf $(BUILD)/dist/$(DIST_NAME)/docs/report
+	find $(BUILD)/dist/$(DIST_NAME) \( -name '.DS_Store' -o -name '*.o' -o -name '*.d' \) -delete
+	rm -f dist/$(DIST_NAME).zip
+	cd $(BUILD)/dist && zip -qr ../../dist/$(DIST_NAME).zip $(DIST_NAME)
+	@echo "Created dist/$(DIST_NAME).zip"
 
 distcheck: dist
 	rm -rf $(BUILD)/distcheck && mkdir -p $(BUILD)/distcheck
-	cd $(BUILD)/distcheck && unzip -q ../../dist/Emu16.zip
-	$(MAKE) -C $(BUILD)/distcheck/Emu16 all test demo
+	cd $(BUILD)/distcheck && unzip -q ../../dist/$(DIST_NAME).zip
+	$(MAKE) -C $(BUILD)/distcheck/$(DIST_NAME) all test demo
 	@echo "distcheck passed: the zip builds, tests, and produces output from a clean copy"
 
 # ── Memory checks (optional, for the team) ────────────────────
