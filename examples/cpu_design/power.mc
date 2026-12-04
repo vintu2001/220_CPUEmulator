@@ -1,4 +1,4 @@
-; power.mc - power.asm encoded by hand into Emu16 machine code
+; power.mc - power.asm encoded by hand into Sim16 machine code
 ;
 ; One 16-bit word per line, written in binary as  opcode(6) mode(2) dst(2) src(6).
 ; A word after a mode-10 (DIRECT) instruction is its extension word.

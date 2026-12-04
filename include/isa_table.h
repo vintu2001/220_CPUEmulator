@@ -7,7 +7,7 @@
 
 /* ============================================================
    One row per instruction. The assembler, the CPU decoder, the
-   disassembler, and `emu16 isa` all read this table, so the ISA
+   disassembler, and `sim16 isa` all read this table, so the ISA
    is defined in exactly one place.
    ============================================================ */
 
@@ -39,7 +39,7 @@ typedef struct {
                                    "Z N C V", "Z N C, V=0" (V cleared),
                                    "Z N, C=V=0", or "unchanged"      */
     const char   *group;        /* category for the printed table    */
-    /* Example encoding shown by `emu16 isa` */
+    /* Example encoding shown by `sim16 isa` */
     uint8_t       ex_mode, ex_dst, ex_src;
     uint16_t      ex_ext;
 } IsaEntry;

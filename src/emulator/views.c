@@ -38,7 +38,7 @@ static Machine *machine_open(const ViewOptions *opt, int capture,
     uint8_t *program = malloc(CODE_SEG_SIZE);
     Machine *m = malloc(sizeof(*m));
     if (!program || !m) {
-        fprintf(stderr, "emu16: out of memory\n");
+        fprintf(stderr, "sim16: out of memory\n");
         free(program);
         free(m);
         return NULL;
@@ -46,7 +46,7 @@ static Machine *machine_open(const ViewOptions *opt, int capture,
     uint32_t size = 0;
     char err[256];
     if (loader_load_file(opt->path, program, CODE_SEG_SIZE, &size, err, sizeof(err)) != 0) {
-        fprintf(stderr, "emu16: %s\n", err);
+        fprintf(stderr, "sim16: %s\n", err);
         free(program);
         free(m);
         return NULL;
@@ -127,7 +127,7 @@ static int finish(FILE *f, const Machine *m) {
    isa: the instruction set table
    ============================================================ */
 void view_isa(FILE *f) {
-    fprintf(f, "EMU16 INSTRUCTION SET ARCHITECTURE\n%s\n\n", RULE);
+    fprintf(f, "SIM16 INSTRUCTION SET ARCHITECTURE\n%s\n\n", RULE);
     fprintf(f, "Instruction word (16 bits, stored little endian: low byte at the lower address)\n\n");
     fprintf(f, "   bit:  15 14 13 12 11 10 | 9  8 | 7  6 | 5  4  3  2  1  0\n");
     fprintf(f, "         opcode (6 bits)   | mode | dst  | src / imm (6 bits)\n\n");
@@ -190,10 +190,10 @@ void view_isa(FILE *f) {
 int view_run(const ViewOptions *opt) {
     Machine *m = machine_open(opt, 0, NULL);
     if (!m) return 1;
-    printf("emu16: loaded %u bytes at 0x%04X from %s\n", m->size, CODE_SEG_BASE, opt->path);
+    printf("sim16: loaded %u bytes at 0x%04X from %s\n", m->size, CODE_SEG_BASE, opt->path);
     cpu_run(&m->cpu);
     if (m->mem.output_len && m->mem.output[m->mem.output_len - 1] != '\n') putchar('\n');
-    printf("emu16: %s after %llu instructions (%llu clock ticks)\n\n",
+    printf("sim16: %s after %llu instructions (%llu clock ticks)\n\n",
            m->cpu.fault ? "stopped" : "halted",
            (unsigned long long)m->cpu.instruction_count,
            (unsigned long long)m->cpu.clock_ticks);
@@ -229,13 +229,13 @@ int view_step(const ViewOptions *opt) {
     CPU    *prev_cpu = malloc(sizeof(CPU));
     CPU    *tick_cpu = malloc(sizeof(CPU));
     if (!prev_mem || !prev_cpu || !tick_cpu) {
-        fprintf(stderr, "emu16: out of memory\n");
+        fprintf(stderr, "sim16: out of memory\n");
         free(prev_mem); free(prev_cpu); free(tick_cpu); free(m);
         return 1;
     }
     FILE *f = stdout;
 
-    fprintf(f, "%s\nEMU16 STEP-BY-STEP EXECUTION: %s\n%s\n\n", RULE, opt->path, RULE);
+    fprintf(f, "%s\nSIM16 STEP-BY-STEP EXECUTION: %s\n%s\n\n", RULE, opt->path, RULE);
     fprintf(f, "PROGRAM LOADED INTO RAM: %u bytes copied to the Code segment at 0x%04X\n\n",
             m->size, CODE_SEG_BASE);
     display_load_listing(f, &m->mem, m->size, m->kinds, "  ");
@@ -404,10 +404,10 @@ int view_layout(const ViewOptions *opt) {
     memset(frame_args, 0, sizeof(frame_args));
     int total = calls + 2;
 
-    fprintf(f, "%s\nEMU16 PROGRAM LAYOUT: %s\n%s\n\n", RULE, opt->path, RULE);
+    fprintf(f, "%s\nSIM16 PROGRAM LAYOUT: %s\n%s\n\n", RULE, opt->path, RULE);
     fprintf(f, "1. EXECUTABLE LOADED INTO MEMORY\n");
     fprintf(f, "   %u bytes of machine code copied to 0x%04X. Each row is one 16-bit word as it\n"
-               "   sits in RAM, decoded back into Emu16 assembly.\n\n", m->size, CODE_SEG_BASE);
+               "   sits in RAM, decoded back into Sim16 assembly.\n\n", m->size, CODE_SEG_BASE);
     display_load_listing(f, &m->mem, m->size, m->kinds, "  ");
 
     fprintf(f, "\n2. THE FOUR PROGRAM SEGMENTS\n\n");

@@ -1,6 +1,6 @@
-# Emu16 instruction set
+# Sim16 instruction set
 
-The tables below match `./bin/emu16 isa`. The ISA is defined in one place in the code: the table in `src/isa_table.c`. The assembler, the CPU decoder, and the disassembler all read it.
+The tables below match `./bin/sim16 isa`. The ISA is defined in one place in the code: the table in `src/isa_table.c`. The assembler, the CPU decoder, and the disassembler all read it.
 
 ![Instruction format](figures/instruction_format.svg)
 
@@ -74,4 +74,4 @@ Only ALU instructions (ADD SUB MUL INC DEC AND OR XOR NOT SHL SHR CMP) change FL
 
 ## Faults
 
-The CPU stops and `emu16` exits with status 1, printing the address and text of the faulting instruction (for example `STOPPED (CPU fault): 0x2002 SHL R0, #20: shift amount outside 0..15`), on: an undefined opcode, a mode the instruction does not allow, a shift amount outside 0..15, `IN`/`OUT` outside `0xF000–0xF0FF`, stack overflow (below `0x1000`), stack underflow (`POP`/`RET` on an empty stack), or more than `--max-instructions` instructions (default 100000).
+The CPU stops and `sim16` exits with status 1, printing the address and text of the faulting instruction (for example `STOPPED (CPU fault): 0x2002 SHL R0, #20: shift amount outside 0..15`), on: an undefined opcode, a mode the instruction does not allow, a shift amount outside 0..15, `IN`/`OUT` outside `0xF000–0xF0FF`, stack overflow (below `0x1000`), stack underflow (`POP`/`RET` on an empty stack), or more than `--max-instructions` instructions (default 100000).

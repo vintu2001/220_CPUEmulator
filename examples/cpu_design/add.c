@@ -1,7 +1,7 @@
 /*
  * add.c - add two numbers.
  *
- * This is the C original. add.asm is its hand translation into Emu16
+ * This is the C original. add.asm is its hand translation into Sim16
  * assembly, and add.mc is that assembly hand-encoded into binary
  * machine code. The three global variables live in the Data segment:
  *

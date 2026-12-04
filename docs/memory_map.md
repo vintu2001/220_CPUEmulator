@@ -1,4 +1,4 @@
-# Emu16 memory map
+# Sim16 memory map
 
 64 KiB address space, byte addressed, 16-bit words stored little endian. Defined in `include/isa.h`.
 

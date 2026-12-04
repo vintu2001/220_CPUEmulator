@@ -4,14 +4,14 @@
 |---|---|
 | `main.c` | `main` calls `multiply(6, 3)` and stores the answer in the global `result` |
 | `recursive_multiply.c` | recursive `multiply(a, b)`: returns 0 when `b == 0`, otherwise `a + multiply(a, b - 1)` |
-| `recursive_multiply.asm` | hand translation of both files into Emu16 assembly |
+| `recursive_multiply.asm` | hand translation of both files into Sim16 assembly |
 | `recursive_multiply.mc` | hand encoding of `recursive_multiply.asm` into binary machine code (38 bytes) |
 
 `multiply(6, 3) = 6 + multiply(6, 2) = 6 + 6 + multiply(6, 1) = 6 + 6 + 6 + multiply(6, 0) = 18`
 
 ## C to assembly
 
-| C | Emu16 assembly | Address |
+| C | Sim16 assembly | Address |
 |---|---|---|
 | `result = multiply(6, 3);` | `MOV R0, #6` / `MOV R1, #3` / `CALL multiply` / `STORE R0, [0x0000]` | 0x2000–0x200B |
 | `return 0;` (end of `main`) | `HALT` | 0x200C |
@@ -35,7 +35,7 @@ a is passed in R0 and b in R1; the return value comes back in R0. `printf` is no
 From the project root, after `make`:
 
 ```bash
-./bin/emu16 layout examples/program_layout/recursive_multiply.mc --call multiply --args 2 --name 0x0000=result
+./bin/sim16 layout examples/program_layout/recursive_multiply.mc --call multiply --args 2 --name 0x0000=result
 ```
 
 The output has 6 snapshots of all four segments: after loading, after each of the 4 `CALL`s (`multiply(6, 3)` down to `multiply(6, 0)`), and after `HALT`. `make demo` writes it to `output/recursive_multiply-layout.txt`.
@@ -43,7 +43,7 @@ The output has 6 snapshots of all four segments: after loading, after each of th
 To step through every instruction instead (33 instructions):
 
 ```bash
-./bin/emu16 step examples/program_layout/recursive_multiply.mc --ram 0x0000:2 --name 0x0000=result
+./bin/sim16 step examples/program_layout/recursive_multiply.mc --ram 0x0000:2 --name 0x0000=result
 ```
 
 To build the C original on your computer:

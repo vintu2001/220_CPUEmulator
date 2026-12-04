@@ -287,12 +287,12 @@ int assemble_file(const char *source_path, const char *out_path, int listing) {
     if (lex_file(ctx, source_path) >= 0 && asm_assemble(ctx) == 0 &&
         asm_write_bin(ctx, out_path) == 0) {
         if (listing) asm_print_listing(ctx, stdout);
-        printf("emu16asm: %s -> %s (%u bytes, %d label%s)\n",
+        printf("sim16asm: %s -> %s (%u bytes, %d label%s)\n",
                source_path, out_path, ctx->output_size, ctx->symbols.count,
                ctx->symbols.count == 1 ? "" : "s");
         rc = 0;
     } else if (ctx->errors) {
-        fprintf(stderr, "emu16asm: %d error(s); no output written\n", ctx->errors);
+        fprintf(stderr, "sim16asm: %d error(s); no output written\n", ctx->errors);
     }
     asm_free(ctx);
     return rc;

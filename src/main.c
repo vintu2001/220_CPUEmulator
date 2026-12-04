@@ -5,7 +5,7 @@
 #include "views.h"
 
 /* ============================================================
-   emu16: command-line front end for the emulator
+   sim16: command-line front end for the emulator
    ============================================================ */
 
 static void usage(FILE *f, const char *argv0) {
@@ -19,7 +19,7 @@ static void usage(FILE *f, const char *argv0) {
         "  %s layout <program> [opts]   four program segments at load, at every CALL,\n"
         "                                 and at the end\n"
         "\n"
-        "<program> is a .bin file from emu16asm or a hand-written .mc file.\n"
+        "<program> is a .bin file from sim16asm or a hand-written .mc file.\n"
         "\n"
         "Options:\n"
         "  --ram ADDR:LEN           RAM window to show (repeatable; default 0x0000:16)\n"
@@ -96,7 +96,7 @@ int main(int argc, char *argv[]) {
         } else if (strcmp(a, "--ram") == 0 && value) {
             if (opt.window_count >= MAX_RAM_WINDOWS ||
                 !parse_window(value, &opt.windows[opt.window_count])) {
-                fprintf(stderr, "emu16: bad --ram '%s' (expected ADDR:LEN, e.g. 0x0000:6)\n", value);
+                fprintf(stderr, "sim16: bad --ram '%s' (expected ADDR:LEN, e.g. 0x0000:6)\n", value);
                 return 2;
             }
             opt.window_count++;
@@ -104,7 +104,7 @@ int main(int argc, char *argv[]) {
         } else if (strcmp(a, "--name") == 0 && value) {
             if (opt.name_count >= MAX_RAM_NAMES ||
                 !parse_name(value, &opt.names[opt.name_count])) {
-                fprintf(stderr, "emu16: bad --name '%s' (expected ADDR=LABEL)\n", value);
+                fprintf(stderr, "sim16: bad --name '%s' (expected ADDR=LABEL)\n", value);
                 return 2;
             }
             opt.name_count++;
@@ -114,7 +114,7 @@ int main(int argc, char *argv[]) {
             i++;
         } else if (strcmp(a, "--args") == 0 && value) {
             if (strlen(value) != 1 || value[0] < '0' || value[0] > '4') {
-                fprintf(stderr, "emu16: bad --args '%s' (expected 0 to 4)\n", value);
+                fprintf(stderr, "sim16: bad --args '%s' (expected 0 to 4)\n", value);
                 return 2;
             }
             opt.call_args = value[0] - '0';
@@ -124,13 +124,13 @@ int main(int argc, char *argv[]) {
             errno = 0;
             unsigned long long n = strtoull(value, &end, 10);
             if (end == value || *end || errno) {
-                fprintf(stderr, "emu16: bad --max-instructions '%s'\n", value);
+                fprintf(stderr, "sim16: bad --max-instructions '%s'\n", value);
                 return 2;
             }
             opt.max_instructions = n;
             i++;
         } else {
-            fprintf(stderr, "emu16: unknown or incomplete option '%s'\n\n", a);
+            fprintf(stderr, "sim16: unknown or incomplete option '%s'\n\n", a);
             usage(stderr, argv[0]);
             return 2;
         }
@@ -141,7 +141,7 @@ int main(int argc, char *argv[]) {
     if (strcmp(cmd, "debug") == 0)  { opt.interactive = 1; return view_step(&opt); }
     if (strcmp(cmd, "layout") == 0) return view_layout(&opt);
 
-    fprintf(stderr, "emu16: unknown command '%s'\n\n", cmd);
+    fprintf(stderr, "sim16: unknown command '%s'\n\n", cmd);
     usage(stderr, argv[0]);
     return 2;
 }

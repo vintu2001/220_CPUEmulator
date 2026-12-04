@@ -1,4 +1,4 @@
-; power.asm - 8 to the power 2, written directly in Emu16 assembly
+; power.asm - 8 to the power 2, written directly in Sim16 assembly
 ;
 ; Registers:  R0 = base   R1 = exponent (loop counter)   R2 = result
 ; RAM:        [0x0000] = result, updated after every multiplication

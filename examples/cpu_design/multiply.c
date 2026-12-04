@@ -2,7 +2,7 @@
  * multiply.c - multiply two numbers.
  *
  * This is the C original. multiply.asm is its hand translation into
- * Emu16 assembly, and multiply.mc is that assembly hand-encoded into
+ * Sim16 assembly, and multiply.mc is that assembly hand-encoded into
  * binary machine code. The three global variables live in the Data
  * segment:
  *

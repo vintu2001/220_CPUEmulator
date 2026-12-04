@@ -8,7 +8,7 @@
    Program loader.
 
    Two input formats:
-     *.bin  raw little-endian machine code from emu16asm
+     *.bin  raw little-endian machine code from sim16asm
      *.mc   hand-written machine code, one 16-bit word per line,
             written either as 16 binary digits (spaces and '_'
             allowed between fields) or as exactly 4 hex digits

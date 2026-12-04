@@ -1,4 +1,4 @@
-# Emu16 microarchitecture
+# Sim16 microarchitecture
 
 ![CPU, bus, and RAM](../figures/cpu_bus_ram.svg)
 

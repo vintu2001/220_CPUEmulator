@@ -1,6 +1,6 @@
-# 220_Sim16: Emu16, a 16-bit CPU simulated in C
+# Sim16: a 16-bit CPU simulated in C
 
-Emu16 is a CPU of our own design, simulated in software. It has its own instruction set (31 instructions, 16-bit words), a bus between the CPU and a 64 KiB RAM, and a clock that runs every instruction as three ticks: FETCH, DECODE, EXECUTE. After every instruction the simulator prints the CPU registers, the ALU, and a block of RAM in hex, binary, and ASCII.
+Sim16 (CMPE 220 project, repository `220_Sim16`) is a CPU of our own design, simulated in software. It has its own instruction set (31 instructions, 16-bit words), a bus between the CPU and a 64 KiB RAM, and a clock that runs every instruction as three ticks: FETCH, DECODE, EXECUTE. After every instruction the simulator prints the CPU registers, the ALU, and a block of RAM in hex, binary, and ASCII.
 
 All code is C11. The only tools needed are a C compiler and `make`.
 
@@ -24,7 +24,7 @@ Get the code from the submission zip or from GitHub:
 unzip 220_Sim16.zip                                   # or:
 git clone https://github.com/vintu2001/220_Sim16.git
 cd 220_Sim16
-make            # builds bin/emu16 (simulator) and bin/emu16asm (assembler)
+make            # builds bin/sim16 (simulator) and bin/sim16asm (assembler)
 make test       # runs all tests; ends with "ALL TESTS PASSED"
 make demo       # writes every assignment output to output/
 ```
@@ -84,16 +84,16 @@ STEP 7   instruction at 0x2014: ADD R0, R1
 ## 3. Commands
 
 ```
-./bin/emu16 isa                       instruction set with binary codes
-./bin/emu16 run    <program> [opts]   run to HALT, print the final CPU and RAM
-./bin/emu16 step   <program> [opts]   every clock tick + CPU and RAM after every instruction
-./bin/emu16 debug  <program> [opts]   like step, but waits for Enter after each instruction
-./bin/emu16 layout <program> [opts]   four segments at load, after every CALL, and at the end
+./bin/sim16 isa                       instruction set with binary codes
+./bin/sim16 run    <program> [opts]   run to HALT, print the final CPU and RAM
+./bin/sim16 step   <program> [opts]   every clock tick + CPU and RAM after every instruction
+./bin/sim16 debug  <program> [opts]   like step, but waits for Enter after each instruction
+./bin/sim16 layout <program> [opts]   four segments at load, after every CALL, and at the end
 
-./bin/emu16asm [-l] <source.asm> <output.bin>   assemble; -l prints a listing
+./bin/sim16asm [-l] <source.asm> <output.bin>   assemble; -l prints a listing
 ```
 
-`<program>` is either a hand-encoded `.mc` file or a `.bin` file made by `emu16asm`.
+`<program>` is either a hand-encoded `.mc` file or a `.bin` file made by `sim16asm`.
 
 | Option | Meaning |
 |---|---|
@@ -107,23 +107,23 @@ STEP 7   instruction at 0x2014: ADD R0, R1
 Examples:
 
 ```bash
-./bin/emu16 step examples/cpu_design/add.mc --ram 0x0000:6 --name 0x0004=sum
-./bin/emu16 debug examples/cpu_design/power.mc --ram 0x0000:2
-./bin/emu16 layout examples/program_layout/recursive_multiply.mc --call multiply --args 2 --name 0x0000=result
+./bin/sim16 step examples/cpu_design/add.mc --ram 0x0000:6 --name 0x0004=sum
+./bin/sim16 debug examples/cpu_design/power.mc --ram 0x0000:2
+./bin/sim16 layout examples/program_layout/recursive_multiply.mc --call multiply --args 2 --name 0x0000=result
 
 mkdir -p build
-./bin/emu16asm -l examples/cpu_design/multiply.asm build/multiply.bin
-./bin/emu16 step build/multiply.bin --ram 0x0000:6
+./bin/sim16asm -l examples/cpu_design/multiply.asm build/multiply.bin
+./bin/sim16 step build/multiply.bin --ram 0x0000:6
 ```
 
-Exit status: `emu16` returns 0 when the program reaches `HALT` and 1 on a CPU fault (undefined opcode, bad mode, stack overflow or underflow, instruction limit) or a load error. A fault names the instruction that caused it, e.g. `STOPPED (CPU fault): 0x2002 SHL R0, #20: shift amount outside 0..15`. `emu16asm` returns 1 and prints `file:line: error: ...` for invalid source.
+Exit status: `sim16` returns 0 when the program reaches `HALT` and 1 on a CPU fault (undefined opcode, bad mode, stack overflow or underflow, instruction limit) or a load error. A fault names the instruction that caused it, e.g. `STOPPED (CPU fault): 0x2002 SHL R0, #20: shift amount outside 0..15`. `sim16asm` returns 1 and prints `file:line: error: ...` for invalid source.
 
 ## 4. How a C program becomes machine code in RAM
 
 Each example has three versions:
 
 1. **`add.c`**: the C original. `make demo` also compiles it for your computer and saves what it prints in `output/c-programs.txt`.
-2. **`add.asm`**: our hand translation into Emu16 assembly. Each line notes the C statement it implements.
+2. **`add.asm`**: our hand translation into Sim16 assembly. Each line notes the C statement it implements.
 3. **`add.mc`**: our hand encoding of that assembly into binary machine code, one 16-bit word per line:
 
    ```
@@ -133,7 +133,7 @@ Each example has three versions:
      00000000 00000000        ; 0x2004  0000    extension: address of a
    ```
 
-`emu16` loads the `.mc` words into RAM at `0x2000` (low byte first) and runs them. `make test` assembles each `.asm` with `emu16asm` and checks that the result matches the hand-encoded `.mc` byte for byte.
+`sim16` loads the `.mc` words into RAM at `0x2000` (low byte first) and runs them. `make test` assembles each `.asm` with `sim16asm` and checks that the result matches the hand-encoded `.mc` byte for byte.
 
 The `printf` calls are not translated. The assembly versions leave their results in the Data segment, where the RAM block shows them.
 
@@ -168,7 +168,7 @@ Makefile                   build, test, demo, dist
 include/                   headers: isa.h (encoding + memory map), isa_table.h, cpu.h, alu.h,
                            bus.h, memory.h, loader.h, display.h, views.h, assembler.h
 src/isa_table.c            the instruction set table, shared by the CPU and the assembler
-src/main.c                 emu16 command line
+src/main.c                 sim16 command line
 src/emulator/cpu.c         clock, fetch, decode, execute, stack
 src/emulator/alu.c         ALU operations and flags
 src/emulator/bus.c         bus signals, address decoding, transfer log
@@ -176,7 +176,7 @@ src/emulator/memory.c      RAM and devices
 src/emulator/loader.c      loads .bin and hand-encoded .mc files
 src/emulator/display.c     register, ALU, and RAM formatting
 src/emulator/views.c       the isa, run, step, and layout commands
-src/assembler/             lexer.c, assembler.c (two passes), asm_main.c (emu16asm)
+src/assembler/             lexer.c, assembler.c (two passes), asm_main.c (sim16asm)
 examples/cpu_design/       add.c/.asm/.mc, multiply.c/.asm/.mc, power.asm/.mc
 examples/program_layout/   main.c, recursive_multiply.c/.asm/.mc
 tests/                     unit and end-to-end tests (make test)
@@ -187,6 +187,6 @@ docs/                      ISA, memory map, microarchitecture, figures (SVG)
 
 | Member | Contribution |
 |---|---|
-| Vineet Malewar | Designed the Emu16 ISA: instruction format, opcodes, addressing modes, binary encoding table (`isa.h`, `isa_table.c`). Built the CPU core with the FETCH/DECODE/EXECUTE clock and the ALU with its flags (`cpu.c`, `alu.c`) and their tests. Wrote and hand-encoded the multiply and 8² examples. |
+| Vineet Malewar | Designed the Sim16 ISA: instruction format, opcodes, addressing modes, binary encoding table (`isa.h`, `isa_table.c`). Built the CPU core with the FETCH/DECODE/EXECUTE clock and the ALU with its flags (`cpu.c`, `alu.c`) and their tests. Wrote and hand-encoded the multiply and 8² examples. |
 | Maitreya Patankar | Built the bus (`bus.c`) and the RAM with its four segments (`memory.c`). Wrote the register, ALU and RAM display in hex, binary and ASCII (`display.c`) and the step and Program Layout views (`views.c`), with their tests. Wrote and hand-encoded the recursive multiply example. |
-| Samved Sandeep Joshi | Wrote the two-pass assembler (`lexer.c`, `assembler.c`), the `.mc` loader (`loader.c`) and the `emu16` command line (`main.c`). Wrote the add example, the assembler and end-to-end tests, this README, and the Makefile. |
+| Samved Sandeep Joshi | Wrote the two-pass assembler (`lexer.c`, `assembler.c`), the `.mc` loader (`loader.c`) and the `sim16` command line (`main.c`). Wrote the add example, the assembler and end-to-end tests, this README, and the Makefile. |

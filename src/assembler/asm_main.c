@@ -2,7 +2,7 @@
 #include <string.h>
 #include "assembler.h"
 
-/* emu16asm: command-line front end for the assembler */
+/* sim16asm: command-line front end for the assembler */
 int main(int argc, char *argv[]) {
     int listing = 0, arg = 1;
     if (arg < argc && strcmp(argv[arg], "-l") == 0) { listing = 1; arg++; }

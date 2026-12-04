@@ -1,7 +1,7 @@
 # ==============================================================
-# Emu16: 16-bit CPU emulator and assembler
+# Sim16: 16-bit CPU emulator and assembler
 #
-#   make            build bin/emu16 and bin/emu16asm
+#   make            build bin/sim16 and bin/sim16asm
 #   make test       build and run every test
 #   make demo       write all assignment output to output/
 #   make dist       create dist/220_Sim16.zip for submission
@@ -18,8 +18,8 @@ CFLAGS  = -std=c11 -Wall -Wextra -Wpedantic -O1 -g -Iinclude -MMD -MP
 
 BUILD   = build
 OBJ     = $(BUILD)/obj
-EMU     = bin/emu16
-ASM     = bin/emu16asm
+EMU     = bin/sim16
+ASM     = bin/sim16asm
 
 CORE_SRCS = src/isa_table.c \
             src/emulator/memory.c \
@@ -178,10 +178,10 @@ docker-check:
 	    make CC=gcc all bin/test_programs; \
 	    for p in examples/cpu_design/add.mc examples/cpu_design/multiply.mc \
 	             examples/cpu_design/power.mc examples/program_layout/recursive_multiply.mc; do \
-	        valgrind -q --error-exitcode=9 --leak-check=full ./bin/emu16 step $$p > /dev/null; \
-	        valgrind -q --error-exitcode=9 --leak-check=full ./bin/emu16 layout $$p > /dev/null; \
+	        valgrind -q --error-exitcode=9 --leak-check=full ./bin/sim16 step $$p > /dev/null; \
+	        valgrind -q --error-exitcode=9 --leak-check=full ./bin/sim16 layout $$p > /dev/null; \
 	    done; \
-	    valgrind -q --error-exitcode=9 --leak-check=full ./bin/emu16asm \
+	    valgrind -q --error-exitcode=9 --leak-check=full ./bin/sim16asm \
 	        examples/program_layout/recursive_multiply.asm build/recursive_multiply.bin > /dev/null; \
 	    valgrind -q --error-exitcode=9 --leak-check=full ./bin/test_programs > /dev/null; \
 	    echo "valgrind: no errors"; \

@@ -1,4 +1,4 @@
-; add.asm - hand translation of add.c into Emu16 assembly
+; add.asm - hand translation of add.c into Sim16 assembly
 ;
 ; Globals in the Data segment:  a = [0x0000]  b = [0x0002]  sum = [0x0004]
 ; The printf call is not translated; the result stays in RAM at 0x0004.

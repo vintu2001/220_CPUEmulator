@@ -1,4 +1,4 @@
-; recursive_multiply.mc - recursive_multiply.asm encoded by hand into Emu16
+; recursive_multiply.mc - recursive_multiply.asm encoded by hand into Sim16
 ; machine code (38 bytes)
 ;
 ; One 16-bit word per line, written in binary as  opcode(6) mode(2) dst(2) src(6).

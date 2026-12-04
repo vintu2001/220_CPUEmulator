@@ -4,7 +4,7 @@
 #include "isa_table.h"
 
 /* ============================================================
-   The Emu16 instruction table. Rows are in opcode order so that
+   The Sim16 instruction table. Rows are in opcode order so that
    table[opcode] is the row for that opcode.
    ============================================================ */
 

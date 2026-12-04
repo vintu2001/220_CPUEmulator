@@ -2,7 +2,7 @@
  * main.c - calls the recursive multiply function.
  *
  * `result` is a global variable, so it lives in the Data segment
- * (address 0x0000 in the Emu16 translation, recursive_multiply.asm).
+ * (address 0x0000 in the Sim16 translation, recursive_multiply.asm).
  *
  * Build and run on the host:
  *     cc -std=c11 -o multiply main.c recursive_multiply.c && ./multiply

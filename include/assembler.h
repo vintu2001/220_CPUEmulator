@@ -7,7 +7,7 @@
 #include "isa_table.h"
 
 /* ============================================================
-   Emu16 two-pass assembler: .asm source -> .bin machine code.
+   Sim16 two-pass assembler: .asm source -> .bin machine code.
 
    Pass 1  walk the lines, give each one an address, and record
            every label -> address in the symbol table.

@@ -1,4 +1,4 @@
-; multiply.asm - hand translation of multiply.c into Emu16 assembly
+; multiply.asm - hand translation of multiply.c into Sim16 assembly
 ;
 ; Globals in the Data segment:  a = [0x0000]  b = [0x0002]  product = [0x0004]
 ; The printf call is not translated; the result stays in RAM at 0x0004.

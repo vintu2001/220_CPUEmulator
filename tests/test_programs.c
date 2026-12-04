@@ -1,6 +1,6 @@
 /* End-to-end tests: assemble every example, check that each hand-encoded
    .mc file matches the assembler byte for byte, run the programs, and
-   check the emu16 command-line tool (exit codes and layout output).
+   check the sim16 command-line tool (exit codes and layout output).
    Run from the repository root (make test does this). */
 #include <stdlib.h>
 #include <string.h>
@@ -132,17 +132,17 @@ static void write_file(const char *path, const char *text) {
 static void test_cli(void) {
     CHECK(sh("mkdir -p " WORK) == 0, "create " WORK);
 
-    CHECK(sh("./bin/emu16 run examples/cpu_design/add.mc > " WORK "/run.txt") == 0,
-          "emu16 run exits 0 on HALT");
-    CHECK(sh("./bin/emu16 step examples/cpu_design/add.mc --ram 0x0000:6 "
-             "--name 0x0004=sum > " WORK "/step.txt") == 0, "emu16 step exits 0");
+    CHECK(sh("./bin/sim16 run examples/cpu_design/add.mc > " WORK "/run.txt") == 0,
+          "sim16 run exits 0 on HALT");
+    CHECK(sh("./bin/sim16 step examples/cpu_design/add.mc --ram 0x0000:6 "
+             "--name 0x0004=sum > " WORK "/step.txt") == 0, "sim16 step exits 0");
     CHECK(file_count(WORK "/step.txt", "  FETCH  ") == 9 &&
           file_count(WORK "/step.txt", "  DECODE  ") == 9 &&
           file_count(WORK "/step.txt", "  EXECUTE  ") == 9, "step shows 3 phases for each of 9 instructions");
     CHECK(file_count(WORK "/step.txt", "sum = 12") == 1, "step reports sum = 12");
 
-    CHECK(sh("./bin/emu16 layout examples/program_layout/recursive_multiply.mc --call multiply "
-             "--args 2 --name 0x0000=result > " WORK "/layout-rm.txt") == 0, "emu16 layout exits 0");
+    CHECK(sh("./bin/sim16 layout examples/program_layout/recursive_multiply.mc --call multiply "
+             "--args 2 --name 0x0000=result > " WORK "/layout-rm.txt") == 0, "sim16 layout exits 0");
     CHECK(file_count(WORK "/layout-rm.txt", "SNAPSHOT ") == 6,
           "recursive multiply layout: 6 snapshots (load, 4 calls, end)");
     CHECK(file_count(WORK "/layout-rm.txt", "multiply(6, 0) starts, depth 4") == 1,
@@ -154,36 +154,36 @@ static void test_cli(void) {
           file_count(WORK "/layout-rm.txt", "  CODE   0x2000") == 6,
           "recursive multiply layout: four segments in every snapshot");
 
-    CHECK(sh("./bin/emu16 isa > " WORK "/isa.txt") == 0 &&
-          file_count(WORK "/isa.txt", "000010  0x02  MOV") == 1, "emu16 isa prints binary opcodes");
+    CHECK(sh("./bin/sim16 isa > " WORK "/isa.txt") == 0 &&
+          file_count(WORK "/isa.txt", "000010  0x02  MOV") == 1, "sim16 isa prints binary opcodes");
 
     /* Faults must give a nonzero exit status */
     write_file(WORK "/bad-opcode.mc", "1111110000000000\n");
-    CHECK(sh("./bin/emu16 run " WORK "/bad-opcode.mc > /dev/null") != 0,
+    CHECK(sh("./bin/sim16 run " WORK "/bad-opcode.mc > /dev/null") != 0,
           "regression: undefined opcode exits nonzero");
     write_file(WORK "/loop.mc", "0x4E00\n0x2000\n");      /* JMP 0x2000 */
-    CHECK(sh("./bin/emu16 run " WORK "/loop.mc --max-instructions 1000 > /dev/null") != 0,
+    CHECK(sh("./bin/sim16 run " WORK "/loop.mc --max-instructions 1000 > /dev/null") != 0,
           "regression: endless loop stops and exits nonzero");
     write_file(WORK "/shl.mc", "000010 01 00 000001\n0x4114\n0x0400\n");   /* SHL R0, #20 */
-    CHECK(sh("./bin/emu16 run " WORK "/shl.mc > " WORK "/shl.txt") != 0 &&
+    CHECK(sh("./bin/sim16 run " WORK "/shl.mc > " WORK "/shl.txt") != 0 &&
           file_count(WORK "/shl.txt", "STOPPED (CPU fault): 0x2002 SHL R0, #20: shift amount outside 0..15") == 1,
-          "emu16 reports the faulting instruction by address and text");
-    CHECK(sh("./bin/emu16 isa > " WORK "/isa2.txt") == 0 &&
+          "sim16 reports the faulting instruction by address and text");
+    CHECK(sh("./bin/sim16 isa > " WORK "/isa2.txt") == 0 &&
           file_count(WORK "/isa2.txt", "MOV Rd, Rs|#imm6        unchanged") == 1 &&
           file_count(WORK "/isa2.txt", "ADD Rd, src             Z N C V") == 1,
-          "emu16 isa shows the Flags changed column");
+          "sim16 isa shows the Flags changed column");
     write_file(WORK "/broken.mc", "0905\nnot a word\n");
-    CHECK(sh("./bin/emu16 run " WORK "/broken.mc > /dev/null 2>&1") != 0, "malformed .mc exits nonzero");
-    CHECK(sh("./bin/emu16 run no-such-file.bin > /dev/null 2>&1") != 0, "missing file exits nonzero");
-    CHECK(sh("./bin/emu16 run examples/cpu_design/add.mc --bogus > /dev/null 2>&1") != 0,
+    CHECK(sh("./bin/sim16 run " WORK "/broken.mc > /dev/null 2>&1") != 0, "malformed .mc exits nonzero");
+    CHECK(sh("./bin/sim16 run no-such-file.bin > /dev/null 2>&1") != 0, "missing file exits nonzero");
+    CHECK(sh("./bin/sim16 run examples/cpu_design/add.mc --bogus > /dev/null 2>&1") != 0,
           "unknown option exits nonzero");
 
     write_file(WORK "/typo.asm", "MOV R0, #1\nTYPO R1\nHALT\n");
-    CHECK(sh("./bin/emu16asm " WORK "/typo.asm " WORK "/typo.bin > /dev/null 2>&1") != 0,
-          "emu16asm rejects an unknown instruction");
-    CHECK(sh("./bin/emu16asm examples/cpu_design/add.asm " WORK "/add.bin > /dev/null") == 0,
-          "emu16asm writes a .bin file");
-    CHECK(sh("./bin/emu16 run " WORK "/add.bin > /dev/null") == 0, "emu16 runs an assembled .bin");
+    CHECK(sh("./bin/sim16asm " WORK "/typo.asm " WORK "/typo.bin > /dev/null 2>&1") != 0,
+          "sim16asm rejects an unknown instruction");
+    CHECK(sh("./bin/sim16asm examples/cpu_design/add.asm " WORK "/add.bin > /dev/null") == 0,
+          "sim16asm writes a .bin file");
+    CHECK(sh("./bin/sim16 run " WORK "/add.bin > /dev/null") == 0, "sim16 runs an assembled .bin");
 }
 
 int main(void) {

@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 /* ============================================================
-   Emu16 instruction set architecture: encoding and memory map.
+   Sim16 instruction set architecture: encoding and memory map.
 
    Instruction word (16 bits, stored little endian):
 

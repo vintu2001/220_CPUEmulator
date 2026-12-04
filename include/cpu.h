@@ -8,7 +8,7 @@
 #include "isa.h"
 
 /* ============================================================
-   Emu16 CPU.
+   Sim16 CPU.
 
    The CPU is driven by a clock. Each call to cpu_tick() is one
    clock tick and performs one phase of the instruction cycle:
